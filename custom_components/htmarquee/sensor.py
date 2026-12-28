@@ -136,8 +136,10 @@ class HtMarqueeMovieSensor(HtMarqueeEntity, SensorEntity):
 class _HtMarqueeMetricSensor(HtMarqueeEntity, SensorEntity):
     """Base for the /api/hardware/metrics readings.
 
-    Note these do *not* come from /api/status — its `hardware` block reports
-    CPU and memory as a hard-coded 0.0 and only `disk_free` is real.
+    These come from /api/hardware/metrics, not from the `hardware` block of
+    /api/status: before htMarquee 1.7.1 that block reported CPU and memory as
+    a hard-coded 0.0 (only `disk_free` was real), and the integration supports
+    those versions too.
     """
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC

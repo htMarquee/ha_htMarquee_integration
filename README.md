@@ -11,9 +11,9 @@ Control your htMarquee display as a standard Home Assistant media player:
 - **Play/Pause** the poster slideshow
 - **Skip** forward or back through movies
 - **Select playlist** as the media source (or use Auto/Upcoming)
-- **Search and browse** — search the movie catalogue from Home Assistant's media browser and send any title straight to the display. The browse root also lists your playlists, so a playlist is one tap from the same place.
+- **Search and browse** — search the movie catalog from Home Assistant's media browser and send any title straight to the display. The browse root also lists your playlists, so a playlist is one tap from the same place.
 - **Movie poster** shown as the media player thumbnail
-- **External source awareness** — when an external app (e.g. Plex) is driving htMarquee, playback controls are automatically hidden and the app name is exposed via `app_name`
+- **External source awareness** — when Plex, Jellyfin or a Zidoo media player (htMarquee 1.7.0 and later) is driving htMarquee, playback controls are automatically hidden and its name is exposed via `app_name` (for example `Zidoo`)
 - **Rich attributes**: TMDB ID, genres, rating, runtime, vote average, RT score, Metacritic score, tagline, phase, current index, total items, state label
 
 ### Images
@@ -30,15 +30,17 @@ Each entity reports unavailable when the current title has no such artwork — T
 ### LED strip
 The full LED system, not just on/off:
 
-- **`light.htmarquee_led_strip`** — power, brightness, RGB colour, and all **26 effects** in the effect list (Car Chase, Corner Flames, Poster Glow, Red Carpet, the Cross / Marquee / Spotlight families, and the rest). Attributes expose the current speed, palette, LED count and follow-display-state.
-- **`select.htmarquee_led_palette`** — the active palette, including any custom palettes you've built on the device, plus **Color Picker** to hand colour control back to the light's RGB value.
+- **`light.htmarquee_led_strip`** — power, brightness, RGB color, and all **26 effects** in the effect list (Car Chase, Corner Flames, Poster Glow, Red Carpet, the Cross / Marquee / Spotlight families, and the rest). Attributes expose the current speed, palette, LED count and follow-display-state.
+- **`select.htmarquee_led_palette`** — the active palette, including any custom palettes you've built on the device, plus **Color Picker** to hand color control back to the light's RGB value.
 - **`number.htmarquee_led_effect_speed`** — the 0-255 effect speed. The scale is exponential: the middle of the range is each effect's natural tempo, the top is roughly seven times faster, the bottom roughly an eighth. Halving the number does not halve the speed.
 - **`scene.htmarquee_led_*`** — one scene per **LED preset** saved on the device. Activating it applies that saved look. Presets you create later appear automatically.
 - **`switch.htmarquee_led_follow_display_state`** — whether the slideshow drives the LEDs (ambient while idle, dimmed during playback) or they hold whatever you set.
 
-Two things worth knowing, because they are device behaviour rather than integration quirks:
+While the LED calibration wizard is open in the device's web UI, the device (htMarquee 1.7.1 and later) refuses LED power, effect and preset commands; Home Assistant shows the device's message. Finish or cancel the wizard and the commands work again.
 
-- Setting an **RGB colour** while an effect is running also switches the palette to *Color Picker*. In palette mode the strip ignores the picked colour entirely, so without that the colour change would silently do nothing.
+Two things worth knowing, because they are device behavior rather than integration quirks:
+
+- Setting an **RGB color** while an effect is running also switches the palette to *Color Picker*. In palette mode the strip ignores the picked color entirely, so without that the color change would silently do nothing.
 - **Any** manual change — from here, the web UI, or anywhere else — turns *follow display state* off on the device. That is deliberate: manual control wins.
 
 ### TV (HDMI-CEC)
@@ -48,7 +50,7 @@ Two things worth knowing, because they are device behaviour rather than integrat
 CEC power reporting lags a few seconds behind a command — the device fires it in the background and reads the TV back afterwards.
 
 ### Updates
-- **`update.htmarquee`** — surfaces htMarquee's own OTA updates in Home Assistant's update dashboard, with the release notes and an Install button. The device never auto-installs; this is a second front door to the same deliberate human decision as Settings → Maintenance in its web UI.
+- **`update.htmarquee`** — surfaces htMarquee's own OTA updates in Home Assistant's update dashboard, with the release notes and an Install button. The device never auto-installs; this is a second front door to the same deliberate human decision as Settings → Maintenance in its web UI. One install is refused here on purpose: a version released after a perpetual license's update window would switch the device to the Matinee tier, so the device (htMarquee 1.6.2 and later) asks for a typed confirmation that only its own web UI collects. Home Assistant shows the device's explanation; install that version from the web UI, or renew updates first. If the device cannot reach the update server when you press Install, the install stops and Home Assistant shows the reason (htMarquee 1.7.1 and later).
 
 ### Sensors
 - **Current Movie** — title with metadata attributes (year, genres, rating, vote average, runtime, RT score, Metacritic score, tagline, aspect ratio, poster URL, state label)
@@ -153,7 +155,7 @@ automation:
           entity_id: button.htmarquee_tv_on
 ```
 
-### Set LED strip colour to match the season
+### Set LED strip color to match the season
 ```yaml
 automation:
   - alias: "Holiday LED colors"

@@ -541,7 +541,9 @@ def test_next_showtime_picks_the_earliest_future_time():
 def test_next_showtime_is_empty_when_nothing_is_scheduled():
     sensor = HtMarqueeNextShowtimeSensor(make_coordinator(), FakeEntry())
     assert sensor.native_value is None
-    assert sensor.extra_state_attributes == {"upcoming_count": 0}
+    # "upcoming" is always present, empty here, so a template reading it
+    # never meets a missing attribute.
+    assert sensor.extra_state_attributes == {"upcoming_count": 0, "upcoming": []}
 
 
 def test_malformed_showtime_rows_do_not_crash_the_sensor():

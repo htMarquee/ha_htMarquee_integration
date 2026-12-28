@@ -115,12 +115,26 @@ class HtMarqueeUpdate(HtMarqueeEntity, UpdateEntity):
         either no-ops or installs a stale target.
         """
         try:
-            await self.coordinator.api.async_check_update()
+            check = await self.coordinator.api.async_check_update()
+            # htMarquee 1.7.1 and later say when the check itself failed (the
+            # update server could not be reached, or its list was unusable).
+            # Installing after a failed check would act on nothing or on a
+            # stale target, so stop here and show the device's reason. Older
+            # devices do not send the field; for them nothing changes.
+            if check.get("check_failed"):
+                raise HomeAssistantError(
+                    "htMarquee could not check for updates: "
+                    f"{check.get('check_error') or 'no reason given'}"
+                )
             result = await self.coordinator.api.async_install_update()
         except HtMarqueeApiError as err:
             raise HomeAssistantError(f"htMarquee could not start the update: {err}") from err
 
-        if result.get("status") == "error":
+        # The device answers a refused install with status 200 and says why in
+        # the body. "no_update" is one of those answers: the update Home
+        # Assistant offered is gone (installed from the web UI meanwhile, or
+        # withdrawn), and reporting the install as done would be untrue.
+        if result.get("status") in ("error", "no_update"):
             raise HomeAssistantError(
                 f"htMarquee refused the update: {result.get('message', 'unknown error')}"
             )

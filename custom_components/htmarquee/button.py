@@ -8,7 +8,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import HtMarqueeConfigEntry
-from .api import HtMarqueePremiumRequired
+from .api import HtMarqueeApiError, HtMarqueePremiumRequired
 from .coordinator import HtMarqueeCoordinator
 from .entity import HtMarqueeEntity
 
@@ -45,6 +45,11 @@ class HtMarqueePlayTrailerButton(HtMarqueeEntity, ButtonEntity):
             await self.coordinator.api.async_play_trailer()
         except HtMarqueePremiumRequired as err:
             raise HomeAssistantError("Play Trailer requires htMarquee Premiere tier") from err
+        # Every other refusal too ("No trailer available for the current movie", a timeout).
+        # Home Assistant shows the text of a HomeAssistantError to the user; any other
+        # exception type becomes "Unknown error" and a traceback in the log.
+        except HtMarqueeApiError as err:
+            raise HomeAssistantError(f"htMarquee could not play the trailer: {err}") from err
         await self.coordinator.async_request_refresh()
 
 
@@ -68,6 +73,8 @@ class _HtMarqueeCecButton(HtMarqueeEntity, ButtonEntity):
             await self.coordinator.api.async_cec_power(self._command)
         except HtMarqueePremiumRequired as err:
             raise HomeAssistantError("CEC control requires htMarquee Premiere tier") from err
+        except HtMarqueeApiError as err:
+            raise HomeAssistantError(f"htMarquee could not reach the TV: {err}") from err
         await self.coordinator.async_request_refresh()
 
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json as json_module
 import logging
 import re
 import ssl
@@ -161,6 +162,19 @@ class HtMarqueeApi:
                     raise HtMarqueeApiError(f"Forbidden: {body}")
                 if resp.status >= 400:
                     text = await resp.text()
+                    # The device explains its refusals in a sentence meant for
+                    # the owner ({"detail": "LED calibration is in progress.
+                    # Finish or cancel it, then try again."}). Home Assistant
+                    # shows this exception's text in a notification, so pass
+                    # the sentence on as it is instead of the raw JSON around
+                    # it. Anything else (a validation list, plain text from an
+                    # unhandled error) keeps the old form.
+                    try:
+                        detail = json_module.loads(text).get("detail")
+                    except (ValueError, AttributeError):
+                        detail = None
+                    if isinstance(detail, str) and detail:
+                        raise HtMarqueeApiError(f"{detail} (status {resp.status})")
                     raise HtMarqueeApiError(f"API error {resp.status}: {text[:200]}")
                 return await resp.json()
         except aiohttp.ClientError as err:

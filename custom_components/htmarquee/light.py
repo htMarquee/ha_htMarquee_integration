@@ -182,6 +182,8 @@ class HtMarqueeLedLight(HtMarqueeLedEntity, LightEntity):
             await self.coordinator.api.async_led_power(False)
         except HtMarqueePremiumRequired as err:
             raise HomeAssistantError("LED control requires htMarquee Premiere tier") from err
+        except HtMarqueeApiError as err:
+            raise HomeAssistantError(f"htMarquee rejected the LED command: {err}") from err
         await self.coordinator.async_refresh_hardware()
 
     async def async_apply_led_effect(
